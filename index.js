@@ -1,17 +1,17 @@
-// import { inspect } from 'node:util';
+import {createInterface} from 'node:readline'
+import {styleText} from 'node:util'
 
-// const greeting = process.env.GREETING || 'Привіт!';
-// const intervalMs = Number(process.env.INTERVAL_MS) || 2000;
+const rl = createInterface({
+  input: process.stdin,
+  output: process.stdout,
+  prompt: styleText(['bold', 'green'], '🤦‍♀️ > ')
+});
 
-//
-// setInterval(() => {
-//   // console.log(greeting);
-//   process.stdout.write(greeting + '\n')
-// }, intervalMs);
-//
+rl.prompt();
 
-
-process.stdin.on('data', (data) => {
-  const message = data.toString();
-  process.stdout.write(`🤷 ${message}`);
+rl.on('line', (line) => {
+  process.stdout.write(`🤷 ${line}\n`);
+  rl.prompt();
 })
+
+
