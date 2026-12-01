@@ -2,13 +2,18 @@
   "name": "ai-eng",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "index.ts",
   "scripts": {
-    "start": "node --env-file-if-exists=.env index.js",
-    "debug": "node --inspect --env-file-if-exists=.env index.js"
+    "start": "node --env-file-if-exists=.env index.ts",
+    "debug": "node --inspect --env-file-if-exists=.env index.ts",
+    "typecheck": "tsc"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2"
+  }
 }
