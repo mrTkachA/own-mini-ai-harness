@@ -1,6 +1,8 @@
 import {createInterface} from "node:readline";
 import {styleText} from "node:util";
-import {aiAdapter, type Message} from "./ai-adapter.ts";
+import {aiAdapter} from "./ai-adapter.ts";
+import type {Message} from "./types.ts";
+import {createMemoryRepository} from "./memory-repository.ts";
 
 const rl = createInterface({
   input: process.stdin,
@@ -15,8 +17,12 @@ rl.on('line', async (commandLine) => {
     role: 'user',
     content: commandLine,
   }
-  const result = await aiAdapter.ask([message]);
+  memoryRepository.save(message);
+  const history = memoryRepository.get();
+  const result = await aiAdapter.ask(history);
+  memoryRepository.save(result);
   process.stdout.write(`${result.content}\n`);
   rl.prompt();
 })
 
+const memoryRepository = createMemoryRepository();

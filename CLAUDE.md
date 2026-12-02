@@ -12,9 +12,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Small learning project: a terminal chat REPL over an OpenAI-compatible **Responses API** endpoint.
 
-- `index.ts` — readline loop; each input line is sent to `aiAdapter.ask()` as a single-message array and the reply is printed. Conversation history is not kept between turns.
-- `ai-adapter.ts` — `aiAdapter.ask(messages)` does a raw `fetch` POST to `API_URL` (no OpenAI SDK at runtime; `openai` is only imported for the `Response` type) with `{model, input: messages}`. The `Message` type is the shared contract.
-- Known rough edges: `content` is currently set to `data.output as any` (the raw output array, not extracted text — marked `todo`), and a stray `debugger` statement is left in `ask`.
+- `index.ts` — readline loop; each input line is saved to the memory repository, the full history is read back and sent to `aiAdapter.ask()`, the reply is saved to the repository too, then printed. History lives in memory only (lost on exit).
+- `memory-repository.ts` — `createMemoryRepository()` is a closure-based factory returning `{save, get}` over a private `Message[]`; `get` returns a copy. `index.ts` creates the instance. A commented-out OOP alternative is kept in the file for comparison.
+- `ai-adapter.ts` — `aiAdapter.ask(messages)` does a raw `fetch` POST to `API_URL` (no OpenAI SDK at runtime; `openai` is only imported for the `Response` type) with `{model, input: messages}`. The `Message` type (defined in `types.ts`) is the shared contract.
+- `types.ts` — shared types (`Message`).
 
 ## Config
 

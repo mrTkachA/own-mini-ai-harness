@@ -3,11 +3,7 @@ import type {
   ResponseOutputMessage,
   ResponseOutputText,
 } from 'openai/resources/responses/responses';
-
-export type Message = {
-  role: 'system' | 'user' | 'assistant';
-  content: string;
-};
+import type {Message} from "./types.ts";
 
 const API_URL = process.env.API_URL;
 const OPEN_AI_KEY = process.env.OPEN_AI_KEY;
