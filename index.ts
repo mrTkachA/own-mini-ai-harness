@@ -1,8 +1,7 @@
 import { createInterface } from "node:readline";
 import { styleText } from "node:util";
-import { aiAdapter } from "./ai-adapter.ts";
-import type { Message } from "./types.ts";
-import { memoryRepository } from "./memory-repository.ts";
+import { agent } from "./agent.js";
+import type { Message } from "./types.js";
 
 const rl = createInterface({
   input: process.stdin,
@@ -17,10 +16,10 @@ rl.on("line", async (commandLine) => {
     role: "user",
     content: commandLine,
   };
-  await memoryRepository.save(message);
-  const history = memoryRepository.get();
-  const result = await aiAdapter.ask(history);
-  await memoryRepository.save(result);
+
+  const result = await agent.run(message);
+
   process.stdout.write(`${result.content}\n`);
+
   rl.prompt();
 });

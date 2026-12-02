@@ -26,7 +26,7 @@ export const memoryRepository = {
       this._isDirReady = true;
     }
     const record = { timestamp: new Date().toISOString(), ...message };
-    await appendFile(SESSION_FILE,`${JSON.stringify(record)}\n`);
+    await appendFile(SESSION_FILE, `${JSON.stringify(record)}\n`);
   },
 
   get(): Message[] {
