@@ -1,4 +1,8 @@
-import type {Response as OpenAIResponse} from 'openai/resources/responses/responses';
+import type {
+  Response as OpenAIResponse,
+  ResponseOutputMessage,
+  ResponseOutputText,
+} from 'openai/resources/responses/responses';
 
 export type Message = {
   role: 'system' | 'user' | 'assistant';
@@ -29,10 +33,45 @@ export const aiAdapter = {
 
     if (!response.ok) throw new Error(data.error?.message);
 
+    const content =  data.output
+      .filter((item): item is ResponseOutputMessage => item.type === 'message')
+      .flatMap((item) => item.content)
+      .filter((part): part is ResponseOutputText => part.type === 'output_text')
+      .map((part) => part.text)
+      .join(' ')
+
     return {
       role: "assistant",
-      content: data.output as any
-    }
-
+      content
+    };
   }
 };
+
+
+// structure of data from `https://api.openai.com/v1/responses`
+
+// data: {
+//   "id": "",
+//   "object": "response",
+//   "created_at": 0,
+//   "status": "",
+//   "error": null,
+//   "incomplete_details": null,
+//   "instructions": null,
+//   "max_output_tokens": null,
+//   "model": "",
+//   "output": []
+// }
+
+
+// structure of output:
+
+// data.output: {
+//   "type": "message",
+//   "id": "",
+//   "status": "completed",
+//   "role": "assistant",
+//   "content": [
+//     { "type": "output_text", "text": "", "annotations": [] }
+//   ]
+// }
