@@ -1,17 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-
-type Tool = {
-  // meta has structure that is required by OpenAi to include into `tool` object
-  meta: {
-    type: "function";
-    name: string;
-    description: string;
-    parameters: Record<string, unknown>;
-  };
-  // Runs locally when the model calls the tool.
-  execute: (args: any) => Promise<string>;
-};
+import type { Tool } from "./types.js";
 
 export const toolsRegistry: Record<string, Tool> = {
   read_file: {

@@ -1,7 +1,7 @@
 import { createInterface } from "node:readline";
 import { styleText } from "node:util";
-import { agent } from "./agent.js";
-import type { Message } from "./types.js";
+import { agent } from "./agent.ts";
+import type { Message } from "./types.ts";
 
 const rl = createInterface({
   input: process.stdin,
