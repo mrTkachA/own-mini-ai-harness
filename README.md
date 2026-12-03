@@ -5,6 +5,10 @@ The model can also read and write files on your computer.
 
 It is a learning project. It is simple on purpose.
 
+[![Demo video](docs/brag.jpg)](docs/brag.mp4)
+
+Click the picture to watch the 20-second demo.
+
 ## What you need
 
 - Node.js 22.18 or newer (Node runs the TypeScript files directly, so there is no build step)
