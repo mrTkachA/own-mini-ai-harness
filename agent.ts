@@ -2,11 +2,14 @@ import { aiAdapter } from "./ai-adapter.ts";
 import { memoryRepository } from "./memory-repository.ts";
 import { toolsRegistry } from "./tools-registry.ts";
 import type { ResponseInputItem } from "openai/resources/responses/responses";
-import type { Message } from "./types.ts";
+import type { LogCallback, Message } from "./types.ts";
+
+// noopLog = no operations log
+const noopLog: LogCallback = () => {};
 
 export const agent = {
-  async run(prompt: Message): Promise<Message> {
-    // save to local memory prompt from the  client
+  async run(prompt: Message, log: LogCallback = noopLog): Promise<Message> {
+    // save to local memory prompt from the client
     await memoryRepository.save([prompt]);
 
     // tools are array of metadata of each tool (such read & write) that stored locally
@@ -19,7 +22,6 @@ export const agent = {
       const chatHistory = memoryRepository.get();
 
       // send to model {messages & tools} and wait for the response
-      // aiAdapter returns 'messages | toolCalls' + !originalItems
       const { message, toolCalls, originalItems } = await aiAdapter.ask({
         messages: chatHistory,
         tools: metaTools,
@@ -28,7 +30,7 @@ export const agent = {
       // save everything that model returned (message, reasoning, function_call, ...)
       await memoryRepository.save(originalItems);
 
-      // if model didn't request tooCall() – exit the loop and show msg to client
+      // if model didn't request toolCall() – exit the loop and show msg to client
       if (toolCalls.length === 0) return message;
 
       // run each requested tool and send the result back on the next iteration
@@ -36,12 +38,19 @@ export const agent = {
 
       for (const singleTool of toolCalls) {
         let output: string;
-        try {
-          const tool = toolsRegistry[singleTool.name];
-          if (!tool) throw new Error(`Unknown tool: ${singleTool.name}`);
-          output = await tool.execute(singleTool.args);
-        } catch (error) {
-          output = `Error: ${error instanceof Error ? error.message : error}`;
+        const tool = toolsRegistry[singleTool.name];
+        const { args } = singleTool;
+
+        if (!tool) {
+          output = `Error: Unknown tool: ${singleTool.name}`;
+        } else {
+          log(tool.log.start(args));
+          try {
+            output = await tool.execute(args);
+          } catch (error) {
+            output = `Error: ${error instanceof Error ? error.message : error}`;
+          }
+          log(tool.log.finish(args, output));
         }
 
         toolOutputs.push({

@@ -3,6 +3,8 @@ export type Message = {
   content: string;
 };
 
+export type LogCallback = (message: string) => void;
+
 // A request from the model to run one of our tools (`function_call` item).
 export type ToolCall = {
   callId: string;
@@ -17,6 +19,11 @@ export type Tool = {
     name: string;
     description: string;
     parameters: Record<string, unknown>;
+  };
+  // Each tool controls what details are safe and useful to log.
+  log: {
+    start: (args: any) => string;
+    finish: (args: any, result: string) => string;
   };
   // Runs locally when the model calls the tool.
   execute: (args: any) => Promise<string>;

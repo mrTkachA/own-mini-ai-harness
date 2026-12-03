@@ -21,10 +21,16 @@ rl.on("line", async (commandLine) => {
   };
 
   try {
-    const result = await agent.run(message);
-    process.stdout.write(`${result.content}\n`);
+    const result = await agent.run(message, (logMessage) => {
+      if (logMessage) {
+        process.stdout.write(`🔹  ${logMessage}\n`);
+      }
+    });
+
+    process.stdout.write(`🧠 ${result.content}\n`);
   } catch (error) {
     console.error(error);
+
     process.stdout.write(
       `${error instanceof Error ? error.message : String(error)}\n`,
     );
