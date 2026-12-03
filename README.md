@@ -5,9 +5,9 @@ The model can also read and write files on your computer.
 
 It is a learning project. It is simple on purpose.
 
-[![Demo video](docs/brag.jpg)](docs/brag.mp4)
+![Demo](docs/brag.gif)
 
-Click the picture to watch the 20-second demo.
+[Full video with sound (mp4)](docs/brag.mp4)
 
 ## What you need
 
