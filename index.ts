@@ -1,7 +1,10 @@
 import { createInterface } from "node:readline";
 import { styleText } from "node:util";
 import { agent } from "./agent.ts";
+import { greeting } from "./greeting.ts";
 import type { Message } from "./types.ts";
+
+process.stdout.write(`${greeting}\n`);
 
 const rl = createInterface({
   input: process.stdin,
@@ -17,9 +20,15 @@ rl.on("line", async (commandLine) => {
     content: commandLine,
   };
 
-  const result = await agent.run(message);
-
-  process.stdout.write(`${result.content}\n`);
+  try {
+    const result = await agent.run(message);
+    process.stdout.write(`${result.content}\n`);
+  } catch (error) {
+    console.error(error);
+    process.stdout.write(
+      `${error instanceof Error ? error.message : String(error)}\n`,
+    );
+  }
 
   rl.prompt();
 });

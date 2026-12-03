@@ -1,25 +1,25 @@
 import type {
   Response as OpenAIResponse,
   ResponseFunctionToolCall,
-  ResponseOutputItem,
+  ResponseInputItem,
   ResponseOutputMessage,
   ResponseOutputText,
 } from "openai/resources/responses/responses";
-import type { Message, Tool, ToolCall } from "./types.ts";
+import type { Tool, ToolCall } from "./types.ts";
 
 const API_URL = process.env.API_URL;
 const OPEN_AI_KEY = process.env.OPEN_AI_KEY;
 const AI_MODEL = process.env.AI_MODEL;
 
 type AskParams = {
-  messages: Message[];
+  messages: ResponseInputItem[];
   tools: Tool["meta"][];
 };
 
 type AskPromiseResponse = Promise<{
   message: { role: "assistant" | "system" | "user"; content: string };
   toolCalls: ToolCall[];
-  originalItems: Array<ResponseOutputItem>;
+  originalItems: ResponseInputItem[];
 }>;
 
 export const aiAdapter = {
@@ -66,7 +66,8 @@ export const aiAdapter = {
       // all tools that came from OpenAI with type 'function_call'
       toolCalls,
       // originalItems - all data from OpenAI (including thinking)
-      originalItems: data.output,
+      // output items are accepted back as input; the SDK types just don't prove it
+      originalItems: data.output as ResponseInputItem[],
     };
   },
 };

@@ -1,6 +1,6 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { Message } from "./types.ts";
+import type { ResponseInputItem } from "openai/resources/responses/responses";
 
 const SESSIONS_DIR = "sessions";
 
@@ -14,22 +14,26 @@ const SESSION_FILE = join(
 );
 
 export const memoryRepository = {
-  _memory: [] as Message[],
+  _memory: [] as ResponseInputItem[],
   _isDirReady: false,
 
   // this -> memoryRepository
-  async save(message: Message): Promise<void> {
-    this._memory.push(message);
+  async save(items: ResponseInputItem[]): Promise<void> {
+    this._memory.push(...items);
 
     if (!this._isDirReady) {
       await mkdir(SESSIONS_DIR, { recursive: true });
       this._isDirReady = true;
     }
-    const record = { timestamp: new Date().toISOString(), ...message };
-    await appendFile(SESSION_FILE, `${JSON.stringify(record)}\n`);
+    // one JSONL line per item, all written with a single appendFile
+    const timestamp = new Date().toISOString();
+    const lines = items.map(
+      (item) => `${JSON.stringify({ timestamp, ...item })}\n`,
+    );
+    await appendFile(SESSION_FILE, lines.join(""));
   },
 
-  get(): Message[] {
+  get(): ResponseInputItem[] {
     return [...this._memory];
   },
 };
